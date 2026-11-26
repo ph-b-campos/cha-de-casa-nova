@@ -37,9 +37,8 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;margin:0;text-wrap:b
 
 /* Fotos da casa */
 .fotos{padding-top:12px;padding-bottom:48px}
-.galeria{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-auto-rows:200px;gap:12px}
-.foto{position:relative;border:0;padding:0;margin:0;border-radius:14px;overflow:hidden;background:#e2c9b3;cursor:zoom-in}
-.foto:first-child{grid-row:span 2;border-radius:999px 999px 14px 14px}
+.galeria{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.foto{position:relative;border:0;padding:0;margin:0;border-radius:14px;overflow:hidden;background:#e2c9b3;cursor:zoom-in;aspect-ratio:1/1}
 .foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
 .foto:hover img{transform:scale(1.03)}
 .foto figcaption{position:absolute;left:10px;bottom:10px;background:rgba(251,246,240,.92);color:var(--ink);font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px}
@@ -70,6 +69,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;margin:0;text-wrap:b
 .pixval{font-family:Fraunces,serif;font-size:19px}
 .conta{font-size:13px;color:var(--oliva-esc);font-weight:500}
 #pixPasso2{display:none;text-align:center}
+.galeria .sk{aspect-ratio:1/1}
 .sk{background:linear-gradient(90deg,#efe3d6,#f6ede3,#efe3d6);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:14px}
 @keyframes sk{to{background-position:-200% 0}}
 [hidden]{display:none!important}
@@ -106,9 +106,7 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
 .toast.on{opacity:1}
 
 @media(max-width:760px){
-  .galeria{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px}
-  .foto{flex:0 0 78%;height:300px;scroll-snap-align:center}
-  .foto:first-child{border-radius:999px 999px 14px 14px}
+  .galeria{grid-template-columns:repeat(2,1fr);gap:10px}
   .sobre .in{grid-template-columns:1fr}
   .count{width:100%;margin:0}
 }
@@ -136,7 +134,7 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
 </header>
 
 <section class="wrap fotos" id="fotos" aria-label="Fotos da casa">
-  <div class="galeria" id="galeria"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  <div class="galeria" id="galeria"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
 </section>
 
 <section class="lista" id="lista">
@@ -264,7 +262,8 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
     if (!fotos.length) fotos = [
       { url: 'fotos/sala.jpg', legenda: 'Sala' },
       { url: 'fotos/quarto.webp', legenda: 'Quarto' },
-      { url: 'fotos/cozinha.webp', legenda: 'Cozinha' }
+      { url: 'fotos/cozinha.webp', legenda: 'Cozinha' },
+      { url: 'fotos/escritorio.webp', legenda: 'Escritório' }
     ];
     if (!fotos.length) { $('fotos').hidden = true; return; }
     $('galeria').innerHTML = fotos.map(f => `
