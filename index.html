@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casa nova</title>
+<meta name="description" content="Venha conhecer a casa nova. Veja a lista de presentes.">
+<meta property="og:title" content="Casa nova">
+<meta property="og:description" content="Venha conhecer a casa nova. Veja a lista de presentes.">
+<meta name="theme-color" content="#f3e9df">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Visual "Aconchego": terracota, verde oliva e areia */
+:root{--areia:#f3e9df;--creme:#fbf6f0;--ink:#3b2a20;--mute:#7a6556;--terra:#b5562f;--terra-esc:#8f3f1f;--oliva:#6b7a4f;--oliva-esc:#55623e;--linha:#e6d7c8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--areia);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;margin:0;text-wrap:balance}
+.wrap{max-width:1100px;margin:auto;padding:0 max(5vw,16px)}
+
+/* Topo */
+.topo{text-align:center;padding:56px 0 28px}
+.kicker{color:var(--terra);font-weight:500;margin:0 0 6px}
+.topo h1{font-size:clamp(44px,8vw,76px);line-height:1}
+.quem{font-family:Fraunces,serif;font-size:clamp(20px,3vw,26px);margin:8px 0 14px;color:var(--mute)}
+.meta{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-weight:500}
+.meta span{white-space:nowrap}
+.atalhos{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+
+/* Botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer;border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
+.btn.terra{background:var(--terra);border-color:var(--terra);color:#fff}
+.btn.oliva{background:var(--oliva);border-color:var(--oliva);color:#fff}
+.btn.oliva:hover{background:var(--oliva-esc)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,textarea:focus-visible,.foto:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+
+/* Fotos da casa */
+.fotos{padding-top:12px;padding-bottom:48px}
+.galeria{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-auto-rows:200px;gap:12px}
+.foto{position:relative;border:0;padding:0;margin:0;border-radius:14px;overflow:hidden;background:#e2c9b3;cursor:zoom-in}
+.foto:first-child{grid-row:span 2;border-radius:999px 999px 14px 14px}
+.foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.foto:hover img{transform:scale(1.03)}
+.foto figcaption{position:absolute;left:10px;bottom:10px;background:rgba(251,246,240,.92);color:var(--ink);font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px}
+
+/* Lista */
+.lista{background:var(--creme);padding:48px 0 56px;border-radius:28px 28px 0 0}
+.lista h2{font-size:clamp(30px,4.5vw,42px)}
+.lista .intro{color:var(--mute);margin:6px 0 20px;max-width:60ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.chip{border:1.5px solid var(--linha);background:#fff;color:var(--ink);border-radius:999px;padding:0 16px;font:500 15px Inter;cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.count{margin-left:auto;color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--linha);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.pic{aspect-ratio:4/3;background:#f6ede3;display:grid;place-items:center}
+.pic img{width:100%;height:100%;object-fit:contain;padding:12px}
+.pic svg{width:52px;opacity:.45}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.cat{font-size:13px;color:var(--terra);font-weight:500}
+.name{font-weight:600;font-size:17px;line-height:1.3}
+.qtd{font-size:13px;color:var(--mute)}
+.price{font-family:Fraunces,serif;font-size:19px;white-space:nowrap}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:12px}
+.acts .btn{flex:1;padding:0 10px}
+.card.done{opacity:.6}
+.tag{align-self:flex-start;margin-top:auto;background:#e9ecdf;color:var(--oliva-esc);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.card.pix .pic{background:#e9ecdf}
+.pixval{font-family:Fraunces,serif;font-size:19px}
+.conta{font-size:13px;color:var(--oliva-esc);font-weight:500}
+#pixPasso2{display:none;text-align:center}
+.sk{background:linear-gradient(90deg,#efe3d6,#f6ede3,#efe3d6);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:14px}
+@keyframes sk{to{background-position:-200% 0}}
+[hidden]{display:none!important}
+#qr{display:grid;place-items:center;background:#fff;border-radius:14px;padding:14px;margin:14px auto;width:max-content;max-width:100%}
+#qr img,#qr canvas{width:200px;height:200px}
+#copia{width:100%;font:13px/1.4 ui-monospace,monospace;word-break:break-all;resize:none;background:#fff}
+.nota{font-size:13px;color:var(--mute);margin:8px 0 0}
+.msg{padding:32px 0;text-align:center;color:var(--mute)}
+
+/* Rodapé / sobre o evento */
+.sobre{background:var(--terra);color:#fff;padding:56px 0}
+.sobre .in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
+.sobre h2{font-size:clamp(30px,4.5vw,42px);margin-bottom:12px}
+.desc{white-space:pre-line;font-size:17px;max-width:58ch;margin:0}
+.ficha{background:rgba(255,255,255,.1);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.ficha b{display:block;font-size:13px;font-weight:500;opacity:.8}
+.ficha .btn{border-color:#fff;color:#fff;align-self:flex-start}
+.copyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.copyrow code{font:15px Inter;overflow-wrap:anywhere}
+.copyrow .btn{min-height:36px;padding:0 12px;font-size:13px}
+footer{background:var(--terra-esc);color:#f3e9df;text-align:center;padding:14px;font-size:13px}
+
+/* Diálogos */
+dialog{border:0;border-radius:20px;padding:24px;width:min(420px,92vw);background:var(--creme);color:var(--ink)}
+dialog::backdrop{background:rgba(59,42,32,.55)}
+dialog h3{font-size:26px;line-height:1.1;margin-bottom:4px}
+label{display:block;font-weight:500;margin:14px 0 4px}
+input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink)}
+.err{color:#a3261b;min-height:1.4em;margin:8px 0 0;font-size:14px}
+#zoom{width:min(1000px,94vw);padding:0;background:#000;border-radius:16px;overflow:hidden}
+#zoom img{width:100%;max-height:82vh;object-fit:contain;display:block}
+#zoom p{color:#fff;margin:0;padding:10px 14px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+
+@media(max-width:760px){
+  .galeria{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px}
+  .foto{flex:0 0 78%;height:300px;scroll-snap-align:center}
+  .foto:first-child{border-radius:999px 999px 14px 14px}
+  .sobre .in{grid-template-columns:1fr}
+  .count{width:100%;margin:0}
+}
+@media(max-width:600px){
+  .card{display:grid;grid-template-columns:96px minmax(0,1fr)}
+  .pic{aspect-ratio:auto;height:100%;min-height:120px}
+  .pic img{padding:6px}
+  .body{padding:12px 12px 12px 4px}
+  .acts .btn{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.foto img,.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="wrap topo">
+  <p class="kicker">Bem-vindos à nossa</p>
+  <h1 id="titulo">Casa nova</h1>
+  <p class="quem" id="quem"></p>
+  <div class="meta"><span id="metaData"></span><span id="metaLocal"></span></div>
+  <div class="atalhos">
+    <button class="btn terra" type="button" data-goto="lista">Ver lista de presentes</button>
+    <button class="btn" type="button" data-goto="sobre">Sobre o evento</button>
+  </div>
+</header>
+
+<section class="wrap fotos" id="fotos" aria-label="Fotos da casa">
+  <div class="galeria" id="galeria"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+</section>
+
+<section class="lista" id="lista">
+  <div class="wrap">
+    <h2>Lista de presentes</h2>
+    <p class="intro">Escolha um presente, compre pelo link e depois toque em <b>Já comprei</b> para ninguém repetir.</p>
+    <div class="bar" id="bar"></div>
+    <div class="grid" id="grid"></div>
+    <p class="msg" id="msg">Carregando a lista…</p>
+  </div>
+</section>
+
+<section class="sobre" id="sobre">
+  <div class="wrap in">
+    <div>
+      <h2>Sobre o evento</h2>
+      <p class="desc" id="desc"></p>
+    </div>
+    <div class="ficha">
+      <div><b>Quando</b><span id="fData"></span></div>
+      <div><b>Onde</b><span id="fLocal"></span></div>
+      <a class="btn" id="maps" href="https://www.google.com/maps" target="_blank" rel="noopener">Abrir no Maps</a>
+      <div id="boxEnd" hidden><b>Endereço para entrega</b><div class="copyrow"><code id="end"></code><button class="btn" data-copy="end">Copiar</button></div></div>
+      <div id="boxPix" hidden><b>Prefere mandar um Pix?</b><div class="copyrow"><code id="pix"></code><button class="btn" data-copy="pix">Copiar</button></div></div>
+    </div>
+  </div>
+</section>
+<footer>Feito com carinho para a casa nova</footer>
+
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h3>Já comprei</h3>
+    <p id="dlgItem" style="margin:0;color:var(--mute)"></p>
+    <label for="nome">Seu nome</label>
+    <input id="nome" autocomplete="name" maxlength="80">
+    <label for="mensagem">Recado (opcional)</label>
+    <textarea id="mensagem" rows="3" maxlength="300"></textarea>
+    <p class="err" id="err"></p>
+    <div class="acts"><button type="button" class="btn" data-fechar="dlg">Cancelar</button><button type="submit" class="btn oliva" id="ok">Confirmar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgPix">
+  <form id="formPix" method="dialog">
+    <h3 id="pixTitulo">Contribuir via Pix</h3>
+    <div id="pixPasso1">
+      <p id="pixValorFixo" style="margin:0;color:var(--mute)"></p>
+      <label for="pixNome">Seu nome</label>
+      <input id="pixNome" autocomplete="name" maxlength="80">
+      <div id="pixValorBox">
+        <label for="pixValor">Valor (R$)</label>
+        <input id="pixValor" inputmode="decimal" placeholder="50,00">
+      </div>
+      <label for="pixMsg">Recado (opcional)</label>
+      <textarea id="pixMsg" rows="2" maxlength="300"></textarea>
+      <p class="err" id="pixErr"></p>
+      <div class="acts"><button type="button" class="btn" data-fechar="dlgPix">Cancelar</button><button type="submit" class="btn oliva">Gerar Pix</button></div>
+    </div>
+    <div id="pixPasso2">
+      <p style="margin:6px 0 0">Pague <b id="pixResumo"></b> com o app do seu banco:</p>
+      <div id="qr"></div>
+      <label for="copia" style="text-align:left">Pix copia e cola</label>
+      <textarea id="copia" rows="3" readonly></textarea>
+      <div class="acts"><button type="button" class="btn" id="copiarPix">Copiar código</button><button type="button" class="btn oliva" id="pixFeito">Já fiz o Pix</button></div>
+      <p class="err" id="pixErr2"></p>
+      <p class="nota">Depois de pagar, toque em "Já fiz o Pix" para a gente saber que foi você.</p>
+    </div>
+  </form>
+</dialog>
+<dialog id="zoom"><img id="zoomImg" alt=""><p id="zoomLeg"></p></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+  // ====== COLE AQUI O LINK DO APPS SCRIPT (termina em /exec) ======
+  const API = 'https://script.google.com/macros/s/AKfycbwL_-2UrBRX9HnXOqfGM_tdllrqg1Gqas4SQ9RXwYvpwDsQFLqyeY4sx6HLGGaTTDN7/exec';
+  // =================================================================
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeUrl = u => /^https:\/\//i.test(u || '') ? u : '';
+  const brl = v => v == null || isNaN(v) ? '' : v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+  const boxIcon = '<svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z M3 8l9 5 9-5 M12 13v8" fill="none" stroke="#b5562f" stroke-width="1.5"/></svg>';
+  const pixIcon = '<svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z M8 12h8 M12 8v8" fill="none" stroke="#6b7a4f" stroke-width="1.5"/></svg>';
+
+  let cfg = {}, items = [], cat = 'Todos', showDone = true, current = null, fotosProntas = false;
+
+  // ---------- comunicação com a planilha ----------
+  async function api(body) {
+    const opts = body
+      ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }
+      : { method: 'GET' };
+    const r = await fetch(API + (body ? '' : '?t=' + Date.now()), opts);
+    if (!r.ok) throw new Error('Falha de conexão (' + r.status + ').');
+    return r.json();
+  }
+
+  async function load() {
+    try {
+      const d = await api();
+      cfg = d.config || {};
+      items = d.items || [];
+      if (!fotosProntas) { montarPagina(d); fotosProntas = true; }
+      render();
+    } catch (e) {
+      if (!items.length) $('msg').textContent = 'Não consegui carregar a lista. Confira sua internet e recarregue a página.';
+    }
+  }
+
+  // ---------- topo, fotos e rodapé (montados uma vez) ----------
+  function montarPagina(d) {
+    document.title = (cfg.titulo || 'Casa nova') + (cfg.anfitriao ? ' · ' + cfg.anfitriao : '');
+    $('titulo').textContent = cfg.titulo || 'Casa nova';
+    $('quem').textContent = cfg.anfitriao ? 'com ' + cfg.anfitriao : '';
+    $('metaData').textContent = $('fData').textContent = cfg.data || '';
+    $('metaLocal').textContent = $('fLocal').textContent = cfg.local || '';
+    $('desc').textContent = cfg.descricao || '';
+    if (safeUrl(cfg.maps)) $('maps').href = cfg.maps;
+    if (cfg.endereco_entrega) { $('end').textContent = cfg.endereco_entrega; $('boxEnd').hidden = false; }
+    if (cfg.pix) { $('pix').textContent = cfg.pix; $('boxPix').hidden = false; }
+
+    const fotos = (d.fotos || []).filter(f => safeUrl(f.url));
+    if (!fotos.length) { $('fotos').hidden = true; return; }
+    $('galeria').innerHTML = fotos.map(f => `
+      <button class="foto" type="button" data-src="${esc(f.url)}" data-leg="${esc(f.legenda)}">
+        <img src="${esc(f.url)}" data-reserva="${esc(safeUrl(f.reserva))}" alt="${esc(f.legenda || 'Foto da casa')}" loading="lazy" referrerpolicy="no-referrer">
+        ${f.legenda ? `<figcaption>${esc(f.legenda)}</figcaption>` : ''}
+      </button>`).join('');
+    $('galeria').querySelectorAll('img').forEach(img => img.addEventListener('error', () => {
+      const r = img.dataset.reserva;
+      if (r && img.src !== r) { img.src = r; img.closest('.foto').dataset.src = r; }
+    }));
+  }
+
+  // ---------- lista ----------
+  function render() {
+    const cats = ['Todos', ...new Set(items.map(i => i.categoria))];
+    $('bar').innerHTML = cats.map(c => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c === cat}">${esc(c)}</button>`).join('')
+      + `<button class="chip" id="toggle" aria-pressed="${!showDone}">Só disponíveis</button>`;
+    const list = items
+      .filter(i => cat === 'Todos' || i.categoria === cat)
+      .filter(i => showDone || !i.comprado)
+      .sort((a, b) => (a.comprado - b.comprado) || (!!a.pix - !!b.pix));
+    $('grid').innerHTML = list.map(i => {
+      const link = safeUrl(i.link), img = safeUrl(i.imagem);
+      const pic = `<div class="pic">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : (i.pix ? pixIcon : boxIcon)}</div>`;
+      if (i.pix) {
+        return `<article class="card pix">${pic}
+        <div class="body">
+          <span class="cat">Contribuição via Pix</span>
+          <span class="name">${esc(i.item)}</span>
+          <span class="pixval">${i.preco ? esc(brl(i.preco)) + ' <small style="font:13px Inter;color:var(--mute)">por pessoa</small>' : 'Valor livre'}</span>
+          <div class="acts"><button class="btn oliva" data-pix="${i.id}">Contribuir</button></div>
+        </div></article>`;
+      }
+      return `<article class="card${i.comprado ? ' done' : ''}">${pic}
+        <div class="body">
+          <span class="cat">${esc(i.categoria)}</span>
+          <span class="name">${esc(i.item)}</span>
+          ${i.qtd ? `<span class="qtd">Qtd.: ${esc(i.qtd)}</span>` : ''}
+          <span class="price">${esc(brl(i.preco))}</span>
+          ${i.comprado
+            ? `<span class="tag">${i.por ? 'Escolhido por ' + esc(i.por) : 'Já escolhido'}</span>`
+            : `<div class="acts">${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Ver na loja</a>` : ''}
+               <button class="btn oliva" data-id="${i.id}">Já comprei</button></div>`}
+        </div></article>`;
+    }).join('');
+    $('msg').textContent = items.length ? (list.length ? '' : 'Nada por aqui com esse filtro.') : 'A lista ainda está vazia.';
+  }
+
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 3000); }
+  const lembrarNome = n => { try { localStorage.setItem('nomeConvidado', n); } catch (_) {} };
+  const nomeSalvo = () => { try { return localStorage.getItem('nomeConvidado') || ''; } catch (_) { return ''; } };
+
+  // ---------- Pix (BR Code estático, padrão do Banco Central) ----------
+  const semAcento = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ]/g, '').trim();
+  const campo = (id, v) => id + String(v.length).padStart(2, '0') + v;
+  function crc16(str) {
+    let crc = 0xFFFF;
+    for (let i = 0; i < str.length; i++) {
+      crc ^= str.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+    }
+    return crc.toString(16).toUpperCase().padStart(4, '0');
+  }
+  function brcode(valor, txid) {
+    const conta = campo('00', 'br.gov.bcb.pix') + campo('01', String(cfg.pix).trim());
+    const p = campo('00', '01') + campo('26', conta) + campo('52', '0000') + campo('53', '986')
+      + (valor ? campo('54', valor.toFixed(2)) : '') + campo('58', 'BR')
+      + campo('59', semAcento(cfg.pix_nome).slice(0, 25) || 'RECEBEDOR')
+      + campo('60', semAcento(cfg.pix_cidade).slice(0, 15) || 'BRASIL')
+      + campo('62', campo('05', (txid || '***').slice(0, 25))) + '6304';
+    return p + crc16(p);
+  }
+  const lerValor = t => Number(String(t).trim().replace(/[^\d,.]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+  let pixItem = null, pixValor = 0;
+
+  function abrirPix(item) {
+    pixItem = item;
+    $('pixTitulo').textContent = item.item;
+    $('pixValorFixo').textContent = item.preco ? 'Valor: ' + brl(item.preco) : 'Escolha quanto quer contribuir.';
+    $('pixValorBox').style.display = item.preco ? 'none' : '';
+    $('pixValor').value = ''; $('pixMsg').value = ''; $('pixErr').textContent = ''; $('pixErr2').textContent = '';
+    $('pixNome').value = nomeSalvo();
+    $('pixPasso1').style.display = ''; $('pixPasso2').style.display = 'none';
+    $('dlgPix').showModal();
+  }
+
+  $('formPix').addEventListener('submit', e => {
+    e.preventDefault();
+    if ($('pixPasso2').style.display === 'block') return;
+    const nome = $('pixNome').value.trim();
+    pixValor = pixItem.preco || lerValor($('pixValor').value);
+    if (!nome) { $('pixErr').textContent = 'Coloque seu nome.'; return; }
+    if (!(pixValor >= 1)) { $('pixErr').textContent = 'Digite um valor a partir de R$ 1,00.'; return; }
+    if (!cfg.pix) { $('pixErr').textContent = 'A chave Pix ainda não foi configurada.'; return; }
+    lembrarNome(nome);
+    const codigo = brcode(pixValor, 'CASANOVA');
+    $('copia').value = codigo;
+    $('pixResumo').textContent = brl(pixValor);
+    $('qr').innerHTML = '';
+    if (window.QRCode) { $('qr').style.display = ''; new QRCode($('qr'), { text: codigo, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M }); }
+    else $('qr').style.display = 'none';
+    $('pixPasso1').style.display = 'none'; $('pixPasso2').style.display = 'block';
+  });
+
+  $('copiarPix').addEventListener('click', () => {
+    navigator.clipboard.writeText($('copia').value).then(() => toast('Código copiado'), () => { $('copia').select(); toast('Selecione e copie o código.'); });
+  });
+
+  $('pixFeito').addEventListener('click', async () => {
+    const b = $('pixFeito'); b.disabled = true; b.textContent = 'Salvando…';
+    try {
+      const r = await api({ acao: 'contribuir', id: pixItem.id, nome: $('pixNome').value.trim(), valor: pixValor, mensagem: $('pixMsg').value });
+      if (!r.ok) throw new Error(r.motivo);
+      $('dlgPix').close(); toast('Obrigado pela ajuda!');
+    } catch (err) {
+      $('pixErr2').textContent = err.message || 'Deu erro. Tente de novo.';
+    } finally { b.disabled = false; b.textContent = 'Já fiz o Pix'; }
+  });
+
+  // ---------- "Já comprei" ----------
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const nome = $('nome').value.trim();
+    if (!nome) { $('err').textContent = 'Coloque seu nome, por favor.'; return; }
+    const ok = $('ok'); ok.disabled = true; ok.textContent = 'Salvando…';
+    lembrarNome(nome);
+    try {
+      const r = await api({ acao: 'reservar', id: current.id, nome, mensagem: $('mensagem').value });
+      $('dlg').close();
+      toast(r.ok ? 'Obrigado! Presente marcado.' : (r.motivo || 'Não deu certo. Tente de novo.'));
+      load();
+    } catch (err) {
+      $('err').textContent = 'Sem conexão. Tente de novo.';
+    } finally { ok.disabled = false; ok.textContent = 'Confirmar'; }
+  });
+
+  // ---------- cliques ----------
+  document.addEventListener('click', e => {
+    const f = e.target.closest('.foto');
+    if (f) { $('zoomImg').src = f.dataset.src; $('zoomLeg').textContent = f.dataset.leg || ''; $('zoom').showModal(); return; }
+    const g = e.target.closest('[data-goto]');
+    if (g) { $(g.dataset.goto).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
+    const c = e.target.closest('[data-cat]');
+    if (c) { cat = c.dataset.cat; render(); return; }
+    if (e.target.closest('#toggle')) { showDone = !showDone; render(); return; }
+    const px = e.target.closest('[data-pix]');
+    if (px) { abrirPix(items.find(i => String(i.id) === px.dataset.pix)); return; }
+    const fc = e.target.closest('[data-fechar]');
+    if (fc) { $(fc.dataset.fechar).close(); return; }
+    const b = e.target.closest('[data-id]');
+    if (b) {
+      current = items.find(i => String(i.id) === b.dataset.id);
+      $('dlgItem').textContent = current.item;
+      $('err').textContent = ''; $('mensagem').value = '';
+      $('nome').value = nomeSalvo();
+      $('dlg').showModal(); $('nome').focus(); return;
+    }
+    const cp = e.target.closest('[data-copy]');
+    if (cp) navigator.clipboard.writeText($(cp.dataset.copy).textContent).then(() => toast('Copiado'), () => toast('Selecione o texto para copiar.'));
+  });
+  $('zoom').addEventListener('click', () => $('zoom').close());
+
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 30000);
+}
+</script>
+</body>
+</html>
