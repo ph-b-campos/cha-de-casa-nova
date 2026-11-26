@@ -259,7 +259,13 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
     if (cfg.endereco_entrega) { $('end').textContent = cfg.endereco_entrega; $('boxEnd').hidden = false; }
     if (cfg.pix) { $('pix').textContent = cfg.pix; $('boxPix').hidden = false; }
 
-    const fotos = (d.fotos || []).filter(f => safeUrl(f.url));
+    // Fotos da aba "Fotos" da planilha; se ela estiver vazia, usa as fotos da pasta fotos/ do site.
+    let fotos = (d.fotos || []).filter(f => safeUrl(f.url));
+    if (!fotos.length) fotos = [
+      { url: 'fotos/sala.jpg', legenda: 'Sala' },
+      { url: 'fotos/quarto.webp', legenda: 'Quarto' },
+      { url: 'fotos/cozinha.webp', legenda: 'Cozinha' }
+    ];
     if (!fotos.length) { $('fotos').hidden = true; return; }
     $('galeria').innerHTML = fotos.map(f => `
       <button class="foto" type="button" data-src="${esc(f.url)}" data-leg="${esc(f.legenda)}">
