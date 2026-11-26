@@ -37,8 +37,19 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;margin:0;text-wrap:b
 
 /* Fotos da casa */
 .fotos{padding-top:12px;padding-bottom:48px}
-.galeria{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.foto{position:relative;border:0;padding:0;margin:0;border-radius:14px;overflow:hidden;background:#e2c9b3;cursor:zoom-in;aspect-ratio:1/1}
+.slider{position:relative;max-width:560px;margin:0 auto}
+.galeria{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:14px;scrollbar-width:none}
+.galeria::-webkit-scrollbar{display:none}
+.galeria>*{flex:0 0 100%;scroll-snap-align:center}
+.foto{position:relative;border:0;padding:0;margin:0;overflow:hidden;background:#e2c9b3;cursor:zoom-in;aspect-ratio:1/1}
+.seta{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(251,246,240,.92);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(59,42,32,.18)}
+.seta:hover{background:#fff}
+.seta:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.seta.ant{left:10px}.seta.prox{right:10px}
+.pontos{display:flex;justify-content:center;gap:4px;margin-top:10px}
+.pontos button{width:24px;height:24px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
+.pontos button::before{content:'';width:9px;height:9px;border-radius:50%;background:#d9c4b1;transition:background .2s,transform .2s}
+.pontos button[aria-current=true]::before{background:var(--terra);transform:scale(1.2)}
 .foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
 .foto:hover img{transform:scale(1.03)}
 .foto figcaption{position:absolute;left:10px;bottom:10px;background:rgba(251,246,240,.92);color:var(--ink);font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px}
@@ -53,8 +64,8 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;margin:0;text-wrap:b
 .count{margin-left:auto;color:var(--mute);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .card{background:#fff;border:1px solid var(--linha);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.pic{aspect-ratio:4/3;background:#f6ede3;display:grid;place-items:center}
-.pic img{width:100%;height:100%;object-fit:contain;padding:12px}
+.pic{aspect-ratio:4/3;background:#f6ede3;display:grid;place-items:center;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
 .pic svg{width:52px;opacity:.45}
 .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
 .cat{font-size:13px;color:var(--terra);font-weight:500}
@@ -69,7 +80,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;margin:0;text-wrap:b
 .pixval{font-family:Fraunces,serif;font-size:19px}
 .conta{font-size:13px;color:var(--oliva-esc);font-weight:500}
 #pixPasso2{display:none;text-align:center}
-.galeria .sk{aspect-ratio:1/1}
+.galeria .sk{aspect-ratio:1/1;border-radius:0}
 .sk{background:linear-gradient(90deg,#efe3d6,#f6ede3,#efe3d6);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:14px}
 @keyframes sk{to{background-position:-200% 0}}
 [hidden]{display:none!important}
@@ -106,18 +117,16 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
 .toast.on{opacity:1}
 
 @media(max-width:760px){
-  .galeria{grid-template-columns:repeat(2,1fr);gap:10px}
   .sobre .in{grid-template-columns:1fr}
   .count{width:100%;margin:0}
 }
 @media(max-width:600px){
   .card{display:grid;grid-template-columns:96px minmax(0,1fr)}
   .pic{aspect-ratio:auto;height:100%;min-height:120px}
-  .pic img{padding:6px}
   .body{padding:12px 12px 12px 4px}
   .acts .btn{font-size:14px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.foto img,.toast{transition:none}}
+@media(prefers-reduced-motion:reduce){html,.galeria{scroll-behavior:auto}.foto img,.toast{transition:none}}
 </style>
 </head>
 <body>
@@ -134,7 +143,12 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
 </header>
 
 <section class="wrap fotos" id="fotos" aria-label="Fotos da casa">
-  <div class="galeria" id="galeria"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  <div class="slider">
+    <div class="galeria" id="galeria"><div class="sk"></div></div>
+    <button class="seta ant" id="fAnt" type="button" aria-label="Foto anterior" hidden>&#8249;</button>
+    <button class="seta prox" id="fProx" type="button" aria-label="Próxima foto" hidden>&#8250;</button>
+  </div>
+  <div class="pontos" id="pontos"></div>
 </section>
 
 <section class="lista" id="lista">
@@ -268,13 +282,36 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
     if (!fotos.length) { $('fotos').hidden = true; return; }
     $('galeria').innerHTML = fotos.map(f => `
       <button class="foto" type="button" data-src="${esc(f.url)}" data-leg="${esc(f.legenda)}">
-        <img src="${esc(f.url)}" data-reserva="${esc(safeUrl(f.reserva))}" alt="${esc(f.legenda || 'Foto da casa')}" loading="lazy" referrerpolicy="no-referrer">
+        <img src="${esc(f.url)}" data-reserva="${esc(safeUrl(f.reserva))}" alt="${esc(f.legenda || 'Foto da casa')}" referrerpolicy="no-referrer">
         ${f.legenda ? `<figcaption>${esc(f.legenda)}</figcaption>` : ''}
       </button>`).join('');
     $('galeria').querySelectorAll('img').forEach(img => img.addEventListener('error', () => {
       const r = img.dataset.reserva;
       if (r && img.src !== r) { img.src = r; img.closest('.foto').dataset.src = r; }
     }));
+    montarSlider(fotos);
+  }
+
+  // ---------- slider das fotos (uma por vez) ----------
+  function montarSlider(fotos) {
+    const g = $('galeria'), n = fotos.length;
+    if (n < 2) return;
+    $('fAnt').hidden = $('fProx').hidden = false;
+    $('pontos').innerHTML = fotos.map((f, i) =>
+      `<button type="button" data-ponto="${i}" aria-label="Ver foto ${i + 1}${f.legenda ? ': ' + esc(f.legenda) : ''}"></button>`).join('');
+    const atual = () => Math.round(g.scrollLeft / g.clientWidth);
+    const ir = i => g.scrollTo({ left: ((i + n) % n) * g.clientWidth });
+    const marcar = () => $('pontos').querySelectorAll('button')
+      .forEach((b, i) => b.setAttribute('aria-current', i === atual()));
+    g.addEventListener('scroll', marcar, { passive: true });
+    $('fAnt').addEventListener('click', () => ir(atual() - 1));
+    $('fProx').addEventListener('click', () => ir(atual() + 1));
+    $('pontos').addEventListener('click', e => { const b = e.target.closest('[data-ponto]'); if (b) ir(+b.dataset.ponto); });
+    g.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); ir(atual() + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); ir(atual() - 1); }
+    });
+    marcar();
   }
 
   // ---------- lista ----------
