@@ -38,9 +38,10 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;margin:0;text-wrap:b
 /* Fotos da casa */
 .fotos{padding-top:12px;padding-bottom:48px}
 .slider{position:relative;max-width:560px;margin:0 auto}
-.galeria{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:14px;scrollbar-width:none}
-.galeria::-webkit-scrollbar{display:none}
-.galeria>*{flex:0 0 100%;scroll-snap-align:center}
+.janela{overflow:hidden;border-radius:14px;touch-action:pan-y}
+.galeria{display:flex;transition:transform .45s ease}
+.galeria>*{flex:0 0 100%}
+.janela img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 .foto{position:relative;border:0;padding:0;margin:0;overflow:hidden;background:#e2c9b3;cursor:zoom-in;aspect-ratio:1/1}
 .seta{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(251,246,240,.92);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(59,42,32,.18)}
 .seta:hover{background:#fff}
@@ -126,7 +127,7 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
   .body{padding:12px 12px 12px 4px}
   .acts .btn{font-size:14px}
 }
-@media(prefers-reduced-motion:reduce){html,.galeria{scroll-behavior:auto}.foto img,.toast{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.galeria{transition:none}.foto img,.toast{transition:none}}
 </style>
 </head>
 <body>
@@ -144,7 +145,7 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
 
 <section class="wrap fotos" id="fotos" aria-label="Fotos da casa">
   <div class="slider">
-    <div class="galeria" id="galeria"><div class="sk"></div></div>
+    <div class="janela" id="janela"><div class="galeria" id="galeria"><div class="sk"></div></div></div>
     <button class="seta ant" id="fAnt" type="button" aria-label="Foto anterior" hidden>&#8249;</button>
     <button class="seta prox" id="fProx" type="button" aria-label="Próxima foto" hidden>&#8250;</button>
   </div>
@@ -294,24 +295,40 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
 
   // ---------- slider das fotos (uma por vez) ----------
   function montarSlider(fotos) {
-    const g = $('galeria'), n = fotos.length;
+    const g = $('galeria'), jan = $('janela'), n = fotos.length;
     if (n < 2) return;
+    let atual = 0;
     $('fAnt').hidden = $('fProx').hidden = false;
     $('pontos').innerHTML = fotos.map((f, i) =>
       `<button type="button" data-ponto="${i}" aria-label="Ver foto ${i + 1}${f.legenda ? ': ' + esc(f.legenda) : ''}"></button>`).join('');
-    const atual = () => Math.round(g.scrollLeft / g.clientWidth);
-    const ir = i => g.scrollTo({ left: ((i + n) % n) * g.clientWidth });
-    const marcar = () => $('pontos').querySelectorAll('button')
-      .forEach((b, i) => b.setAttribute('aria-current', i === atual()));
-    g.addEventListener('scroll', marcar, { passive: true });
-    $('fAnt').addEventListener('click', () => ir(atual() - 1));
-    $('fProx').addEventListener('click', () => ir(atual() + 1));
+    const ir = i => {
+      atual = (i + n) % n;
+      g.style.transform = `translateX(${-atual * 100}%)`;
+      g.querySelectorAll('.foto').forEach((f, k) => { f.tabIndex = k === atual ? 0 : -1; f.setAttribute('aria-hidden', k !== atual); });
+      $('pontos').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === atual));
+    };
+    $('fAnt').addEventListener('click', () => ir(atual - 1));
+    $('fProx').addEventListener('click', () => ir(atual + 1));
     $('pontos').addEventListener('click', e => { const b = e.target.closest('[data-ponto]'); if (b) ir(+b.dataset.ponto); });
-    g.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); ir(atual() + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); ir(atual() - 1); }
+    jan.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); ir(atual + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); ir(atual - 1); }
     });
-    marcar();
+    // arrastar com o dedo (ou mouse) para trocar de foto
+    let x0 = null;
+    jan.addEventListener('pointerdown', e => { x0 = e.clientX; });
+    jan.addEventListener('pointerup', e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) < 40) return;
+      ir(atual + (dx < 0 ? 1 : -1));
+      // um arrasto não deve abrir a foto ampliada
+      const bloqueia = ev => ev.stopPropagation();
+      jan.addEventListener('click', bloqueia, { capture: true, once: true });
+      setTimeout(() => jan.removeEventListener('click', bloqueia, { capture: true }), 300);
+    });
+    jan.addEventListener('pointercancel', () => { x0 = null; });
+    ir(0);
   }
 
   // ---------- lista ----------
