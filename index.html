@@ -236,7 +236,8 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
     document.title = (cfg.titulo || 'Casa nova') + (cfg.anfitriao ? ' · ' + cfg.anfitriao : '');
     $('titulo').textContent = cfg.titulo || 'Casa nova';
     $('quem').textContent = cfg.anfitriao ? 'com ' + cfg.anfitriao : '';
-    $('desc').textContent = cfg.descricao || '';
+    // Texto do "Sobre o evento" fica aqui no site, para mudar sem reimplantar o Apps Script.
+    $('desc').textContent = 'Depois da mudança, queremos receber vocês para prestigiar esse novo momento da nossa vida.\nMontamos essa lista de presentes para quem quiser e puder nos ajudar a montar a casa.';
     if (cfg.endereco_entrega) { $('end').textContent = cfg.endereco_entrega; $('boxEnd').hidden = false; }
     if (cfg.pix) { $('pix').textContent = cfg.pix; $('boxPix').hidden = false; }
   }
