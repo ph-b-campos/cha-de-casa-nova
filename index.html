@@ -200,6 +200,9 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
   const API = 'https://script.google.com/macros/s/AKfycbwL_-2UrBRX9HnXOqfGM_tdllrqg1Gqas4SQ9RXwYvpwDsQFLqyeY4sx6HLGGaTTDN7/exec';
   // =================================================================
 
+  // Qual lista mostrar: ?lista=amigos ou ?lista=familia (as pastas amigos/ e familia/ apontam para cá).
+  const LISTA = new URLSearchParams(location.search).get('lista') === 'familia' ? 'familia' : 'amigos';
+
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeUrl = u => /^https:\/\//i.test(u || '') ? u : '';
@@ -212,9 +215,9 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
   // ---------- comunicação com a planilha ----------
   async function api(body) {
     const opts = body
-      ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }
+      ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...body, lista: LISTA }) }
       : { method: 'GET' };
-    const r = await fetch(API + (body ? '' : '?t=' + Date.now()), opts);
+    const r = await fetch(API + (body ? '' : '?lista=' + LISTA + '&t=' + Date.now()), opts);
     if (!r.ok) throw new Error('Falha de conexão (' + r.status + ').');
     return r.json();
   }
@@ -222,6 +225,9 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
   async function load() {
     try {
       const d = await api();
+      if (d.ok === false) throw new Error(d.motivo);
+      // Script antigo ignora o pedido e devolve sempre a primeira lista: não mostrar a lista errada.
+      if ((d.lista || 'amigos') !== LISTA) { $('msg').textContent = 'Esta lista está quase pronta. Volte daqui a pouco!'; return; }
       cfg = d.config || {};
       items = d.items || [];
       if (!fotosProntas) { montarPagina(d); fotosProntas = true; }
