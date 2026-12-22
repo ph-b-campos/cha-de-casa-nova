@@ -201,7 +201,7 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
   // =================================================================
 
   // Qual lista mostrar: ?lista=amigos ou ?lista=familia (as pastas amigos/ e familia/ apontam para cá).
-  const LISTA = new URLSearchParams(location.search).get('lista') === 'familia' ? 'familia' : 'amigos';
+  const LISTA = new URLSearchParams(location.search).get('lista') === 'amigos' ? 'amigos' : 'familia';
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -227,7 +227,7 @@ input,textarea{width:100%;font:16px Inter;border:1.5px solid var(--linha);border
       const d = await api();
       if (d.ok === false) throw new Error(d.motivo);
       // Script antigo ignora o pedido e devolve sempre a primeira lista: não mostrar a lista errada.
-      if ((d.lista || 'amigos') !== LISTA) { $('msg').textContent = 'Esta lista está quase pronta. Volte daqui a pouco!'; return; }
+      if ((d.lista || 'familia') !== LISTA) { $('msg').textContent = 'Esta lista está quase pronta. Volte daqui a pouco!'; return; }
       cfg = d.config || {};
       items = d.items || [];
       if (!fotosProntas) { montarPagina(d); fotosProntas = true; }
